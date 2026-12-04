@@ -1,0 +1,18 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-cream text-ink font-sans antialiased; background-image: radial-gradient(900px 500px at 100% -10%, #FAE3DE88, transparent), radial-gradient(800px 500px at -10% 110%, #E1EAE099, transparent); background-attachment: fixed; }
+  .num { font-variant-numeric: tabular-nums; }
+}
+@layer components {
+  .card { @apply bg-white/90 backdrop-blur rounded-3xl shadow-soft border border-black/[.04] p-5 animate-rise; }
+  .btn { @apply inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition active:scale-95 disabled:opacity-40; }
+  .btn-primary { @apply btn bg-sage-600 text-white hover:bg-sage-700 shadow-sm; }
+  .btn-rose { @apply btn bg-rose-500 text-white hover:bg-rose-600 shadow-glow; }
+  .btn-ghost { @apply btn bg-black/5 hover:bg-black/10 text-ink; }
+  .btn-icon { @apply inline-flex items-center justify-center h-8 w-8 rounded-full text-ink/60 hover:bg-black/5 hover:text-ink transition; }
+  .input { @apply w-full rounded-2xl border border-black/10 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-sage-500 focus:ring-4 focus:ring-sage-100 transition; }
+  .label { @apply block text-xs font-semibold text-ink/60 mb-1; }
+  .badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold; }
+  .h-display { @apply font-display font-semibold tracking-tight; }
+}
