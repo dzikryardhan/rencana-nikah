@@ -1,4 +1,4 @@
-# Sakinah — Perencana Nikah & Rumah Tangga
+# OurFuture — Building Our Future Together
 
 React + TypeScript + Vite + Tailwind. Data tersimpan di browser (localStorage), backup/restore via JSON di menu Pengaturan.
 

@@ -1,2 +1,2 @@
-export const APP_NAME = 'Sakinah'
-export const APP_TAGLINE = 'Nikah & Rumah Tangga'
+export const APP_NAME = 'OurFuture'
+export const APP_TAGLINE = 'Building Our Future Together'

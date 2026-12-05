@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Heart, CheckCircle2, Circle, Wallet, Handshake, Target, ListChecks } from 'lucide-react'
 import { useApp } from '../store'
-import { hitungCountdown, tgl, todayStr, cx, rp, planSaldo } from '../lib'
+import { hitungCountdown, tgl, todayStr, cx, rp, planSaldo, posisi, gram, usd } from '../lib'
 import { Page, Chips } from '../ui'
 import type { Phase } from '../types'
 
@@ -27,6 +27,9 @@ export default function Timeline() {
   })
   data.budgetItems.forEach(b => { if (b.dueDate && b.status !== 'lunas') ev.push({ id: 'b' + b.id, date: b.dueDate, title: `Bayar: ${b.title}`, sub: `Sisa ${rp(Math.max(0, (b.actualAmount || b.estimatedAmount) - b.paidAmount))}`, kind: 'tagihan' }) })
   data.savingsPlans.forEach(s => { if (s.deadline) ev.push({ id: 's' + s.id, date: s.deadline, title: `Deadline: ${s.title}`, sub: s.targetAmount ? `Terkumpul ${rp(planSaldo(s, data.savingsTransactions))} / ${rp(s.targetAmount)}` : undefined, kind: 'tabungan', done: s.isCompleted || (s.targetAmount > 0 && planSaldo(s, data.savingsTransactions) >= s.targetAmount) }) })
+  const mkt = data.market, gh = posisi(data.goldTx, mkt.goldPerGram).qty, uh = posisi(data.usdTx, mkt.usdRate).qty
+  if (mkt.goldTarget && mkt.goldDeadline) ev.push({ id: 'tg', date: mkt.goldDeadline, title: `Target emas ${gram(mkt.goldTarget)}`, sub: `Terkumpul ${gram(gh)}`, kind: 'tabungan', done: gh >= mkt.goldTarget })
+  if (mkt.usdTarget && mkt.usdDeadline) ev.push({ id: 'tu', date: mkt.usdDeadline, title: `Target dollar ${usd(mkt.usdTarget)}`, sub: `Terkumpul ${usd(uh)}`, kind: 'tabungan', done: uh >= mkt.usdTarget })
   data.vendors.forEach(v => { if (v.deadline && !['kontrak', 'lunas', 'batal'].includes(v.contractStatus)) ev.push({ id: 'v' + v.id, date: v.deadline, title: `Putuskan vendor: ${v.name}`, sub: v.category, kind: 'vendor' }) })
   const list = ev.filter(e => (kind === 'all' || e.kind === kind) && !(hideDone && e.done)).sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title))
   const today = todayStr(); const idx = list.findIndex(e => e.date >= today)
