@@ -2,7 +2,7 @@ import type { AppDataState } from './types'
 import { addDays, uid } from './lib'
 export const VERSION = 1
 const now = () => new Date().toISOString()
-export const blank = (): AppDataState => ({ version: VERSION, profile: { partner1Name: 'Calon Suami', partner2Name: 'Calon Istri', engagementDate: '', weddingDate: '' }, savingsPlans: [], savingsTransactions: [], budgetItems: [], seserahanItems: [], prepTasks: [], premaritalLessons: [], vendors: [], documents: [] })
+export const blank = (): AppDataState => ({ version: VERSION, profile: { partner1Name: 'Calon Suami', partner2Name: 'Calon Istri', engagementDate: '', weddingDate: '' }, savingsPlans: [], savingsTransactions: [], budgetItems: [], seserahanItems: [], prepTasks: [], premaritalLessons: [], vendors: [], documents: [], market: { goldPerGram: 0, usdRate: 0 }, goldTx: [], usdTx: [], wallets: [], moneyTx: [] })
 export const starter = (): AppDataState => {
   const mk = (title: string, category: string, target: number, cur: number, days: number, acc: string, pr: 'tinggi' | 'sedang' | 'rendah', ms: string[] = []) => ({ id: uid(), title, planType: 'finansial' as const, category, targetAmount: target, currentAmount: cur, deadline: addDays(days), accountName: acc, priority: pr, milestones: ms.map((m, i) => ({ id: uid(), title: m, done: i < 1 })), createdAt: now() })
   const plans = [
@@ -57,6 +57,9 @@ export const starter = (): AppDataState => {
       { id: uid(), name: 'MUA & Busana Contoh', category: 'MUA & Busana', contactName: '', phone: '', email: '', contractStatus: 'lunas' as const, dealPrice: 11_000_000, paidAmount: 11_000_000, deadline: '', notes: '', createdAt: now() },
     ],
     documents: [],
+    market: { goldPerGram: 0, usdRate: 0 }, goldTx: [], usdTx: [],
+    wallets: [{ id: uid(), name: 'Dompet Tunai', kind: 'tunai' as const, openingBalance: 0, notes: 'Ubah saldo awal sesuai uang Anda', createdAt: now() }, { id: uid(), name: 'Rekening Utama', kind: 'bank' as const, openingBalance: 0, notes: '', createdAt: now() }],
+    moneyTx: [],
     premaritalLessons: [
       l('Komunikasi Efektif & Manajemen Konflik Suami Istri', 'Komunikasi & Konflik', 'youtube', 'Cara menyampaikan keberatan tanpa menyerang, mendengar aktif, dan jeda saat emosi.', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'Ganti dengan pemateri pilihan'),
       l('Mengelola Keuangan Rumah Tangga Bersama', 'Keuangan Rumah Tangga', 'youtube', 'Pos pemasukan, dana darurat, kebutuhan vs keinginan, transparansi keuangan berdua.'),

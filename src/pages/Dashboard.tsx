@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Heart, CalendarHeart, HandCoins, Wallet, ListChecks, Gift, BookHeart, Plus, Camera, Pencil, Sparkles } from 'lucide-react'
 import { useApp } from '../store'
 import { APP_NAME } from '../brand'
-import { hitungCountdown, tgl, rp, rpShort, pct, planSaldo, katInfo, cx } from '../lib'
+import { hitungCountdown, tgl, rp, rpShort, pct, planSaldo, katInfo, cx, posisi } from '../lib'
+import { saldoDompet } from './Keuangan'
 import { Progress, Ring, DeadlineBadge } from '../ui'
 import { ProfileModal, SetorModal, PlanModal } from './modals'
 
@@ -14,7 +15,8 @@ export default function Dashboard() {
   const [modal, setModal] = useState<'profil' | 'setor' | 'plan' | null>(null)
   const hn = hitungCountdown(p.weddingDate), hl = hitungCountdown(p.engagementDate)
   const totalSaldo = data.savingsPlans.reduce((a, x) => a + planSaldo(x, data.savingsTransactions), 0)
-  const totalTarget = data.savingsPlans.reduce((a, x) => a + x.targetAmount, 0)
+  const emasV = posisi(data.goldTx, data.market.goldPerGram), usdV = posisi(data.usdTx, data.market.usdRate)
+  const uangV = data.wallets.reduce((a, w) => a + saldoDompet(w, data.moneyTx), 0)
   const est = data.budgetItems.reduce((a, x) => a + x.estimatedAmount, 0), paid = data.budgetItems.reduce((a, x) => a + x.paidAmount, 0)
   const act = data.budgetItems.reduce((a, x) => a + (x.actualAmount || x.estimatedAmount), 0)
   const prepDone = data.prepTasks.filter(t => t.status === 'selesai').length
@@ -67,8 +69,9 @@ export default function Dashboard() {
       </div>
 
       {/* KPI */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        <Kpi to="/tabungan" icon={<HandCoins size={18} />} label="Tabungan" value={rpShort(totalSaldo)} sub={`${pct(totalSaldo, totalTarget)}% dari ${rpShort(totalTarget)}`} bar={pct(totalSaldo, totalTarget)} />
+      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
+        <Kpi to="/tabungan" icon={<HandCoins size={18} />} label="Tabungan" value={rpShort(totalSaldo + emasV.nilai + usdV.nilai)} sub={`${data.savingsPlans.length} plan${emasV.qty ? ` • ${emasV.qty.toLocaleString('id-ID', { maximumFractionDigits: 2 })} gr emas` : ''}`} />
+        <Kpi to="/keuangan" icon={<Wallet size={18} />} label="Uang Dimiliki" value={rpShort(uangV)} sub="di luar tabungan" />
         <Kpi to="/anggaran" icon={<Wallet size={18} />} label="Anggaran" value={rpShort(paid)} sub={`dibayar • sisa ${rpShort(Math.max(0, act - paid))}`} bar={pct(paid, act)} tone="rose" />
         <Kpi to="/persiapan" icon={<ListChecks size={18} />} label="Persiapan" value={`${prepDone}/${data.prepTasks.length}`} sub="tugas selesai" bar={pct(prepDone, data.prepTasks.length)} />
         <Kpi to="/seserahan" icon={<Gift size={18} />} label="Seserahan" value={`${sesReady}/${data.seserahanItems.length}`} sub="item siap bawa" bar={pct(sesReady, data.seserahanItems.length)} tone="rose" />
@@ -104,6 +107,6 @@ export default function Dashboard() {
   )
 }
 const toneBar: any = { sage: 'sage', rose: 'rose', gold: 'gold' }
-function Kpi({ to, icon, label, value, sub, bar, tone = 'sage' }: { to: string; icon: any; label: string; value: string; sub: string; bar: number; tone?: 'sage' | 'rose' | 'gold' }) {
-  return <button onClick={() => nav(to)} className="card !p-4 text-left hover:-translate-y-0.5 transition"><div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink/50">{icon}{label}</div><div className="h-display text-2xl mt-1.5 num">{value}</div><div className="text-[11px] text-ink/55 mb-2 num">{sub}</div><Progress value={bar} tone={toneBar[tone]} h="h-1.5" /></button>
+function Kpi({ to, icon, label, value, sub, bar, tone = 'sage' }: { to: string; icon: any; label: string; value: string; sub: string; bar?: number; tone?: 'sage' | 'rose' | 'gold' }) {
+  return <button onClick={() => nav(to)} className="card !p-4 text-left hover:-translate-y-0.5 transition"><div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink/50">{icon}{label}</div><div className="h-display text-2xl mt-1.5 num">{value}</div><div className="text-[11px] text-ink/55 mb-2 num">{sub}</div>{bar !== undefined && <Progress value={bar} tone={toneBar[tone]} h="h-1.5" />}</button>
 }

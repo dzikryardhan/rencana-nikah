@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Home, HandCoins, Wallet, Gift, ListChecks, BookHeart, Settings, Heart, CalendarRange, Handshake, FileText, Menu } from 'lucide-react'
+import { Home, HandCoins, Wallet, Gift, ListChecks, BookHeart, Settings, Heart, CalendarRange, Handshake, FileText, Menu, Banknote } from 'lucide-react'
 import { Provider, useApp } from './store'
 import { cx, hitungCountdown } from './lib'
 import { APP_NAME, APP_TAGLINE } from './brand'
@@ -13,10 +13,11 @@ import Pengaturan from './pages/Pengaturan'
 import Timeline from './pages/Timeline'
 import VendorPage from './pages/Vendor'
 import Dokumen from './pages/Dokumen'
+import Keuangan from './pages/Keuangan'
 
 const NAV = [
   { to: '/dashboard', l: 'Beranda', i: Home, c: Dashboard }, { to: '/timeline', l: 'Timeline', i: CalendarRange, c: Timeline }, { to: '/persiapan', l: 'Tugas', i: ListChecks, c: Persiapan },
-  { to: '/tabungan', l: 'Tabungan', i: HandCoins, c: Tabungan }, { to: '/anggaran', l: 'Anggaran', i: Wallet, c: Anggaran }, { to: '/vendor', l: 'Vendor', i: Handshake, c: VendorPage },
+  { to: '/tabungan', l: 'Tabungan', i: HandCoins, c: Tabungan }, { to: '/keuangan', l: 'Keuangan', i: Banknote, c: Keuangan }, { to: '/anggaran', l: 'Anggaran', i: Wallet, c: Anggaran }, { to: '/vendor', l: 'Vendor', i: Handshake, c: VendorPage },
   { to: '/seserahan', l: 'Seserahan', i: Gift, c: Seserahan }, { to: '/dokumen', l: 'Dokumen', i: FileText, c: Dokumen }, { to: '/pra-nikah', l: 'Pra-Nikah', i: BookHeart, c: PraNikah }, { to: '/pengaturan', l: 'Pengaturan', i: Settings, c: Pengaturan },
 ]
 const BOTTOM = ['/dashboard', '/timeline', '/persiapan', '/tabungan']

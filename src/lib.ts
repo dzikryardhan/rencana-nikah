@@ -25,3 +25,16 @@ export const katInfo = (k: string) => KAT_TABUNGAN[k] || { label: k, emoji: 'ðŸŽ
 const digits = (p?: string) => { let d = (p || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '62' + d.slice(1); else if (d.startsWith('8')) d = '62' + d; return d.length >= 9 ? d : '' }
 export const waLink = (p?: string) => (digits(p) ? `https://wa.me/${digits(p)}` : '')
 export const telLink = (p?: string) => (digits(p) ? `tel:+${digits(p)}` : '')
+
+import type { AssetTx } from './types'
+/** posisi aset (emas gram / USD): rata-rata harga beli, modal sisa, nilai sekarang, untung/rugi */
+export const posisi = (tx: AssetTx[], now: number) => {
+  const b = tx.filter(t => t.type === 'beli'), qb = b.reduce((a, t) => a + t.qty, 0), cost = b.reduce((a, t) => a + t.qty * t.price, 0)
+  const qty = qb - tx.filter(t => t.type === 'jual').reduce((a, t) => a + t.qty, 0), avg = qb > 0 ? cost / qb : 0
+  const modal = qty * avg, nilai = qty * now
+  return { qty: Math.max(0, qty), avg, modal, nilai, pl: now > 0 ? nilai - modal : 0, plPct: now > 0 && modal > 0 ? ((nilai - modal) / modal) * 100 : 0, totalBeli: cost }
+}
+export const gram = (n: number) => n.toLocaleString('id-ID', { maximumFractionDigits: 4 }) + ' gr'
+export const usd = (n: number) => 'US$ ' + n.toLocaleString('en-US', { maximumFractionDigits: 2 })
+export const bulanIni = () => todayStr().slice(0, 7)
+export const bulanLalu = () => { const [y, m] = todayStr().split('-').map(Number); const d = new Date(y, m - 2, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` }

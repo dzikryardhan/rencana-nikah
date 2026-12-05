@@ -2,28 +2,37 @@ import { useState } from 'react'
 import { Plus, Minus, Pencil, History, Check, Landmark } from 'lucide-react'
 import { useApp } from '../store'
 import { hitungCountdown, tgl, rp, pct, planSaldo, katInfo, rekomendasi, cx } from '../lib'
-import { Page, Stat, Progress, DeadlineBadge, DelBtn, Empty, Modal } from '../ui'
+import { Chips, Page, Stat, Progress, DeadlineBadge, DelBtn, Empty, Modal } from '../ui'
 import { PlanModal, SetorModal } from './modals'
+import AsetTab from './TabunganAset'
+import { posisi, gram, usd } from '../lib'
 import type { SavingsPlan, SavingsTransaction } from '../types'
 
 const prTone = { tinggi: 'bg-rose-100 text-rose-700', sedang: 'bg-gold-100 text-yellow-800', rendah: 'bg-sage-100 text-sage-700' }
+type Tab = 'plan' | 'emas' | 'usd'
+const TABS: { v: Tab; l: string }[] = [{ v: 'plan', l: '💰 Plan & Target' }, { v: 'emas', l: '🪙 Emas' }, { v: 'usd', l: '💵 Dollar' }]
 export default function Tabungan() {
+  const [tab, setTab] = useState<Tab>('plan')
+  const chips = <Chips value={tab} onChange={setTab} options={TABS} />
+  if (tab === 'plan') return <PlanView tabs={chips} />
+  return <Page title="Tabungan & Aset" sub="Emas per gram dan dollar, lengkap dengan untung/rugi.">{chips}<AsetTab kind={tab} /></Page>
+}
+function PlanView({ tabs }: { tabs: React.ReactNode }) {
   const { data, upsert, remove } = useApp()
   const [m, setM] = useState<null | { t: 'plan'; plan?: SavingsPlan } | { t: 'setor'; planId?: string; type?: 'setor' | 'tarik'; tx?: SavingsTransaction } | { t: 'riwayat'; planId?: string }>(null)
   const tx = data.savingsTransactions
   const saldo = (p: SavingsPlan) => planSaldo(p, tx)
   const total = data.savingsPlans.reduce((a, p) => a + saldo(p), 0)
-  const target = data.savingsPlans.reduce((a, p) => a + p.targetAmount, 0)
-  const perBulan = data.savingsPlans.reduce((a, p) => { const r = !p.isCompleted && p.targetAmount ? rekomendasi(p.targetAmount - saldo(p), p.deadline) : null; return a + (r?.bulan || 0) }, 0)
+  const gold = posisi(data.goldTx, data.market.goldPerGram), dol = posisi(data.usdTx, data.market.usdRate)
   const sorted = [...data.savingsPlans].sort((a, b) => a.deadline.localeCompare(b.deadline))
   const toggleMs = (p: SavingsPlan, id: string) => upsert('savingsPlans', { id: p.id, milestones: p.milestones!.map(x => x.id === id ? { ...x, done: !x.done } : x) })
   return (
     <Page title="Tabungan & Target" sub="Satu tempat untuk semua mimpi rumah tangga kalian." actions={<><button className="btn-primary" onClick={() => setM({ t: 'setor' })} disabled={!data.savingsPlans.length}><Plus size={15} /> Catat</button><button className="btn-rose" onClick={() => setM({ t: 'plan' })}><Plus size={15} /> Plan / Target Baru</button><button className="btn-ghost" onClick={() => setM({ t: 'riwayat' })}><History size={15} /> Riwayat</button></>}>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <Stat label="Total Saldo" value={rp(total)} tone="text-sage-700" />
-        <Stat label="Total Target" value={rp(target)} />
-        <Stat label="Kekurangan Dana" value={rp(Math.max(0, target - total))} sub={`${pct(total, target)}% tercapai`} tone="text-rose-600" />
-        <Stat label="Nabung / Bulan" value={rp(perBulan)} sub="agar semua plan tepat waktu" />
+      {tabs}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <Stat label="Total Saldo Plan" value={rp(total)} tone="text-sage-700" />
+        <Stat label="Emas" value={gram(gold.qty)} sub={data.market.goldPerGram ? `≈ ${rp(gold.nilai)}` : 'isi harga emas di tab Emas'} />
+        <Stat label="Dollar" value={usd(dol.qty)} sub={data.market.usdRate ? `≈ ${rp(dol.nilai)}` : 'isi kurs di tab Dollar'} />
       </div>
       {sorted.length === 0 && <Empty emoji="🌱" text="Belum ada plan. Mulai dengan tombol Plan / Target Baru." />}
       <div className="grid md:grid-cols-2 gap-4">

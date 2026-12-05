@@ -6,7 +6,7 @@ import { uid } from './lib'
 const KEY = 'rencana_nikah_rumahtangga_v1', PIN_KEY = 'rencana_nikah_pin', REV_KEY = 'rencana_nikah_rev'
 export const migrate = (raw: any): AppDataState => {
   const b = blank()
-  return { ...b, ...raw, profile: { ...b.profile, ...(raw?.profile || {}) }, version: VERSION }
+  return { ...b, ...raw, profile: { ...b.profile, ...(raw?.profile || {}) }, market: { ...b.market, ...(raw?.market || {}) }, version: VERSION }
 }
 const load = (): AppDataState => { try { const r = localStorage.getItem(KEY); if (r) return migrate(JSON.parse(r)) } catch { /* data rusak: mulai dari contoh */ } return starter() }
 const ls = (k: string) => { try { return localStorage.getItem(k) } catch { return null } }
@@ -19,6 +19,7 @@ interface Ctx {
   upsert: <K extends ListKey>(k: K, item: Partial<AppDataState[K][number]> & { id?: string }) => void
   remove: (k: ListKey, id: string) => void
   setProfile: (p: Partial<AppDataState['profile']>) => void
+  setMarket: (m: Partial<AppDataState['market']>) => void
   saveError: boolean
   files: { save: (id: string, data: string) => Promise<string | null>; get: (id: string) => Promise<string | null>; del: (id: string) => void }
   sync: { status: SyncStatus; on: boolean; notice: string; probe: (pin: string) => Promise<Probe>; connect: (pin: string, p: Probe, useServer: boolean) => Promise<string | null>; disconnect: () => void }
@@ -101,7 +102,8 @@ export function Provider({ children }: { children: ReactNode }) {
     const next = i >= 0 ? list.map((x, j) => (j === i ? { ...x, ...item } : x)) : [...list, { ...item, id: uid(), createdAt: new Date().toISOString() }]
     return { ...d, [k]: next }
   })
-  const remove: Ctx['remove'] = (k, id) => setDataRaw(d => ({ ...d, [k]: (d[k] as any[]).filter(x => x.id !== id), ...(k === 'savingsPlans' ? { savingsTransactions: d.savingsTransactions.filter(t => t.planId !== id) } : {}) }))
+  const remove: Ctx['remove'] = (k, id) => setDataRaw(d => ({ ...d, [k]: (d[k] as any[]).filter(x => x.id !== id), ...(k === 'savingsPlans' ? { savingsTransactions: d.savingsTransactions.filter(t => t.planId !== id) } : {}), ...(k === 'wallets' ? { moneyTx: d.moneyTx.filter(t => t.walletId !== id) } : {}) }))
+  const setMarket = (m: Partial<AppDataState['market']>) => setDataRaw(d => ({ ...d, market: { ...d.market, ...m } }))
   const setProfile = (p: Partial<AppDataState['profile']>) => setDataRaw(d => ({ ...d, profile: { ...d.profile, ...p } }))
 
   const probe = useCallback(async (p: string): Promise<Probe> => {
@@ -123,5 +125,5 @@ export function Provider({ children }: { children: ReactNode }) {
   }
   const disconnect = () => { lsSet(PIN_KEY, null); lsSet(REV_KEY, null); setPin(null); setStatus('off'); rev.current = 0 }
 
-  return <C.Provider value={{ data, setData, upsert, remove, setProfile, saveError, files, sync: { status, on: !!pin, notice, probe, connect, disconnect } }}>{children}</C.Provider>
+  return <C.Provider value={{ data, setData, upsert, remove, setProfile, setMarket, saveError, files, sync: { status, on: !!pin, notice, probe, connect, disconnect } }}>{children}</C.Provider>
 }
