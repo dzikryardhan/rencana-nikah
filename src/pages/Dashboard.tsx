@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Heart, CalendarHeart, PiggyBank, Wallet, ListChecks, Gift, BookHeart, Plus, Camera, Pencil, Sparkles } from 'lucide-react'
+import { Heart, CalendarHeart, HandCoins, Wallet, ListChecks, Gift, BookHeart, Plus, Camera, Pencil, Sparkles } from 'lucide-react'
 import { useApp } from '../store'
+import { APP_NAME } from '../brand'
 import { hitungCountdown, tgl, rp, rpShort, pct, planSaldo, katInfo, cx } from '../lib'
 import { Progress, Ring, DeadlineBadge } from '../ui'
 import { ProfileModal, SetorModal, PlanModal } from './modals'
@@ -37,7 +38,7 @@ export default function Dashboard() {
             <span className="absolute -bottom-1 -right-1 grid h-9 w-9 place-items-center rounded-full bg-white text-rose-600 shadow-lg"><Camera size={16} /></span>
           </button>
           <div className="text-center sm:text-left flex-1">
-            <p className="text-xs uppercase tracking-[.2em] font-semibold text-white/80 inline-flex items-center gap-1.5"><Heart size={13} fill="currentColor" /> Rencana Kita</p>
+            <p className="text-xs uppercase tracking-[.2em] font-semibold text-white/80 inline-flex items-center gap-1.5"><Heart size={13} fill="currentColor" /> {APP_NAME}</p>
             <h1 className="h-display text-3xl sm:text-4xl mt-1">{p.partner1Name} <span className="text-white/70">&</span> {p.partner2Name}</h1>
             {hn === null ? (
               <button onClick={() => setModal('profil')} className="mt-4 btn bg-white text-rose-600 hover:bg-white/90"><CalendarHeart size={16} /> Atur Tanggal Pernikahan</button>
@@ -67,7 +68,7 @@ export default function Dashboard() {
 
       {/* KPI */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        <Kpi to="/tabungan" icon={<PiggyBank size={18} />} label="Tabungan" value={rpShort(totalSaldo)} sub={`${pct(totalSaldo, totalTarget)}% dari ${rpShort(totalTarget)}`} bar={pct(totalSaldo, totalTarget)} />
+        <Kpi to="/tabungan" icon={<HandCoins size={18} />} label="Tabungan" value={rpShort(totalSaldo)} sub={`${pct(totalSaldo, totalTarget)}% dari ${rpShort(totalTarget)}`} bar={pct(totalSaldo, totalTarget)} />
         <Kpi to="/anggaran" icon={<Wallet size={18} />} label="Anggaran" value={rpShort(paid)} sub={`dibayar • sisa ${rpShort(Math.max(0, act - paid))}`} bar={pct(paid, act)} tone="rose" />
         <Kpi to="/persiapan" icon={<ListChecks size={18} />} label="Persiapan" value={`${prepDone}/${data.prepTasks.length}`} sub="tugas selesai" bar={pct(prepDone, data.prepTasks.length)} />
         <Kpi to="/seserahan" icon={<Gift size={18} />} label="Seserahan" value={`${sesReady}/${data.seserahanItems.length}`} sub="item siap bawa" bar={pct(sesReady, data.seserahanItems.length)} tone="rose" />

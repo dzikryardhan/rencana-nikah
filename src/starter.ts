@@ -2,7 +2,7 @@ import type { AppDataState } from './types'
 import { addDays, uid } from './lib'
 export const VERSION = 1
 const now = () => new Date().toISOString()
-export const blank = (): AppDataState => ({ version: VERSION, profile: { partner1Name: 'Calon Suami', partner2Name: 'Calon Istri', engagementDate: '', weddingDate: '' }, savingsPlans: [], savingsTransactions: [], budgetItems: [], seserahanItems: [], prepTasks: [], premaritalLessons: [] })
+export const blank = (): AppDataState => ({ version: VERSION, profile: { partner1Name: 'Calon Suami', partner2Name: 'Calon Istri', engagementDate: '', weddingDate: '' }, savingsPlans: [], savingsTransactions: [], budgetItems: [], seserahanItems: [], prepTasks: [], premaritalLessons: [], vendors: [], documents: [] })
 export const starter = (): AppDataState => {
   const mk = (title: string, category: string, target: number, cur: number, days: number, acc: string, pr: 'tinggi' | 'sedang' | 'rendah', ms: string[] = []) => ({ id: uid(), title, planType: 'finansial' as const, category, targetAmount: target, currentAmount: cur, deadline: addDays(days), accountName: acc, priority: pr, milestones: ms.map((m, i) => ({ id: uid(), title: m, done: i < 1 })), createdAt: now() })
   const plans = [
@@ -51,6 +51,12 @@ export const starter = (): AppDataState => {
       t('Pelunasan semua vendor', 'Vendor & Acara', 'h_1_minggu'), t('Akad nikah & resepsi', 'Vendor & Acara', 'hari_h'),
       t('Urus buku nikah & KK baru', 'Rumah Tangga', 'pasca_nikah'), t('Pindahan & tata rumah', 'Rumah Tangga', 'pasca_nikah'),
     ],
+    vendors: [
+      { id: uid(), name: 'Graha Bahagia', category: 'Gedung & Venue', contactName: 'Marketing', phone: '', email: '', contractStatus: 'booking' as const, dealPrice: 52_000_000, paidAmount: 20_000_000, deadline: addDays(60), notes: 'Contoh — ganti dengan vendor Anda', createdAt: now() },
+      { id: uid(), name: 'Katering Contoh', category: 'Katering', contactName: '', phone: '', email: '', contractStatus: 'negosiasi' as const, dealPrice: 0, paidAmount: 0, deadline: addDays(45), notes: '', createdAt: now() },
+      { id: uid(), name: 'MUA & Busana Contoh', category: 'MUA & Busana', contactName: '', phone: '', email: '', contractStatus: 'lunas' as const, dealPrice: 11_000_000, paidAmount: 11_000_000, deadline: '', notes: '', createdAt: now() },
+    ],
+    documents: [],
     premaritalLessons: [
       l('Komunikasi Efektif & Manajemen Konflik Suami Istri', 'Komunikasi & Konflik', 'youtube', 'Cara menyampaikan keberatan tanpa menyerang, mendengar aktif, dan jeda saat emosi.', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'Ganti dengan pemateri pilihan'),
       l('Mengelola Keuangan Rumah Tangga Bersama', 'Keuangan Rumah Tangga', 'youtube', 'Pos pemasukan, dana darurat, kebutuhan vs keinginan, transparansi keuangan berdua.'),

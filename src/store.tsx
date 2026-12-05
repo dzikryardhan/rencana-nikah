@@ -20,6 +20,7 @@ interface Ctx {
   remove: (k: ListKey, id: string) => void
   setProfile: (p: Partial<AppDataState['profile']>) => void
   saveError: boolean
+  files: { save: (id: string, data: string) => Promise<string | null>; get: (id: string) => Promise<string | null>; del: (id: string) => void }
   sync: { status: SyncStatus; on: boolean; notice: string; probe: (pin: string) => Promise<Probe>; connect: (pin: string, p: Probe, useServer: boolean) => Promise<string | null>; disconnect: () => void }
 }
 const C = createContext<Ctx>(null as never)
@@ -76,6 +77,23 @@ export function Provider({ children }: { children: ReactNode }) {
     return () => { clearInterval(i); document.removeEventListener('visibilitychange', pull) }
   }, [pin])
 
+  const pinRef = useRef(pin); pinRef.current = pin
+  const files: Ctx['files'] = {
+    save: async (id, d) => {
+      let local = true; try { localStorage.setItem('rnf_' + id, d) } catch { local = false }
+      const p = pinRef.current
+      if (!p) return local ? null : 'Penyimpanan perangkat penuh. Aktifkan Sinkron Berdua atau hapus dokumen lama.'
+      try { const r = await fetch('/api/file?id=' + id, { method: 'PUT', headers: { 'x-pin': p, 'content-type': 'application/json' }, body: JSON.stringify({ data: d }) }); if (r.ok) return null } catch { /* jatuh ke pesan di bawah */ }
+      try { localStorage.removeItem('rnf_' + id) } catch { /* abaikan */ }
+      return 'Gagal mengunggah file ke server. Coba lagi.'
+    },
+    get: async id => {
+      const l = ls('rnf_' + id); if (l) return l
+      const p = pinRef.current; if (!p) return null
+      try { const r = await fetch('/api/file?id=' + id, { headers: { 'x-pin': p } }); if (!r.ok) return null; const j = await r.json(); lsSet('rnf_' + id, j.data); return j.data as string } catch { return null }
+    },
+    del: id => { lsSet('rnf_' + id, null); const p = pinRef.current; if (p) fetch('/api/file?id=' + id, { method: 'DELETE', headers: { 'x-pin': p } }).catch(() => {}) },
+  }
   const setData = (d: AppDataState) => setDataRaw(d)
   const upsert: Ctx['upsert'] = (k, item) => setDataRaw(d => {
     const list = d[k] as any[]
@@ -105,5 +123,5 @@ export function Provider({ children }: { children: ReactNode }) {
   }
   const disconnect = () => { lsSet(PIN_KEY, null); lsSet(REV_KEY, null); setPin(null); setStatus('off'); rev.current = 0 }
 
-  return <C.Provider value={{ data, setData, upsert, remove, setProfile, saveError, sync: { status, on: !!pin, notice, probe, connect, disconnect } }}>{children}</C.Provider>
+  return <C.Provider value={{ data, setData, upsert, remove, setProfile, saveError, files, sync: { status, on: !!pin, notice, probe, connect, disconnect } }}>{children}</C.Provider>
 }

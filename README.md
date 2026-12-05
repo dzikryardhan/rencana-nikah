@@ -1,4 +1,4 @@
-# Rencana Kita — Perencana Nikah & Rumah Tangga
+# Sakinah — Perencana Nikah & Rumah Tangga
 
 React + TypeScript + Vite + Tailwind. Data tersimpan di browser (localStorage), backup/restore via JSON di menu Pengaturan.
 
