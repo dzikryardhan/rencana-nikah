@@ -5,7 +5,7 @@ import { hitungCountdown, tgl, rp, rpShort, pct, planSaldo, katInfo, cx } from '
 import { Progress, Ring, DeadlineBadge } from '../ui'
 import { ProfileModal, SetorModal, PlanModal } from './modals'
 
-const nav = (h: string) => { location.hash = h }
+const nav = (h: string) => { location.hash = h.slice(1) }
 
 export default function Dashboard() {
   const { data, upsert } = useApp()
