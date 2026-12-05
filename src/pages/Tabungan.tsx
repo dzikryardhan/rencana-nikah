@@ -34,6 +34,7 @@ function PlanView({ tabs }: { tabs: React.ReactNode }) {
         <Stat label="Emas" value={gram(gold.qty)} sub={data.market.goldPerGram ? `≈ ${rp(gold.nilai)}` : 'isi harga emas di tab Emas'} />
         <Stat label="Dollar" value={usd(dol.qty)} sub={data.market.usdRate ? `≈ ${rp(dol.nilai)}` : 'isi kurs di tab Dollar'} />
       </div>
+      <MaharCard gold={gold} dol={dol} />
       {sorted.length === 0 && <Empty emoji="🌱" text="Belum ada plan. Mulai dengan tombol Plan / Target Baru." />}
       <div className="grid md:grid-cols-2 gap-4">
         {sorted.map(p => {
@@ -85,5 +86,22 @@ function Riwayat({ planId, onClose, onEdit }: { planId?: string; onClose: () => 
           <button className="btn-icon" onClick={() => onEdit(t)}><Pencil size={14} /></button><DelBtn onConfirm={() => remove('savingsTransactions', t.id)} />
         </div>) })}</div>
     </Modal>
+  )
+}
+
+function MaharCard({ gold, dol }: { gold: { qty: number; nilai: number }; dol: { qty: number; nilai: number } }) {
+  const { data } = useApp(); const m = data.market
+  const tg = m.goldTarget || 0, tu = m.usdTarget || 0
+  const kumpul = gold.nilai + dol.nilai, target = tg * (m.goldPerGram || 0) + tu * (m.usdRate || 0)
+  return (
+    <div className="card !p-4">
+      <div className="flex items-baseline justify-between gap-2"><h3 className="font-bold">💍 Mahar</h3><span className="text-xs text-ink/50">Atur target di tab Emas / Dollar</span></div>
+      <div className="mt-2 flex justify-between items-baseline"><span className="h-display text-2xl num">{rp(kumpul)}</span><span className="text-xs text-ink/50 num">{target > 0 ? `dari ${rp(target)} • ${pct(kumpul, target)}%` : 'terkumpul'}</span></div>
+      {target > 0 && <Progress value={pct(kumpul, target)} tone="rose" h="h-2.5" />}
+      <div className="grid grid-cols-2 gap-2 mt-3 text-xs text-ink/60 num">
+        <div>🪙 Emas: <b>{gram(gold.qty)}</b>{tg > 0 && <> / {gram(tg)}</>}</div>
+        <div>💵 Dollar: <b>{usd(dol.qty)}</b>{tu > 0 && <> / {usd(tu)}</>}</div>
+      </div>
+    </div>
   )
 }

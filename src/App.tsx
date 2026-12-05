@@ -6,7 +6,6 @@ import { APP_NAME, APP_TAGLINE } from './brand'
 import Logo from './Logo'
 import Dashboard from './pages/Dashboard'
 import Tabungan from './pages/Tabungan'
-import Anggaran from './pages/Anggaran'
 import Seserahan from './pages/Seserahan'
 import Persiapan from './pages/Persiapan'
 import PraNikah from './pages/PraNikah'
@@ -18,7 +17,7 @@ import Keuangan from './pages/Keuangan'
 
 const NAV = [
   { to: '/dashboard', l: 'Beranda', i: Home, c: Dashboard }, { to: '/timeline', l: 'Timeline', i: CalendarRange, c: Timeline }, { to: '/persiapan', l: 'Tugas', i: ListChecks, c: Persiapan },
-  { to: '/tabungan', l: 'Tabungan', i: HandCoins, c: Tabungan }, { to: '/keuangan', l: 'Keuangan', i: Banknote, c: Keuangan }, { to: '/anggaran', l: 'Anggaran', i: Wallet, c: Anggaran }, { to: '/vendor', l: 'Vendor', i: Handshake, c: VendorPage },
+  { to: '/tabungan', l: 'Tabungan', i: HandCoins, c: Tabungan }, { to: '/keuangan', l: 'Keuangan', i: Banknote, c: Keuangan }, { to: '/vendor', l: 'Vendor', i: Handshake, c: VendorPage },
   { to: '/seserahan', l: 'Seserahan', i: Gift, c: Seserahan }, { to: '/dokumen', l: 'Dokumen', i: FileText, c: Dokumen }, { to: '/pra-nikah', l: 'Pra-Nikah', i: BookHeart, c: PraNikah }, { to: '/pengaturan', l: 'Pengaturan', i: Settings, c: Pengaturan },
 ]
 const BOTTOM = ['/dashboard', '/timeline', '/persiapan', '/tabungan']

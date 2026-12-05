@@ -25,7 +25,6 @@ export default function Timeline() {
     const date = t.dueDate || (base ? shift(base, t.phase === 'lamaran' ? 0 : OFFSET[t.phase]) : '')
     if (date) ev.push({ id: 't' + t.id, date, title: t.title, sub: `${t.category} • ${PHL[t.phase]}${t.pic ? ' • ' + t.pic : ''}`, kind: 'tugas', done: t.status === 'selesai', est: !t.dueDate, toggle: () => upsert('prepTasks', { id: t.id, status: t.status === 'selesai' ? 'belum' : 'selesai' }) })
   })
-  data.budgetItems.forEach(b => { if (b.dueDate && b.status !== 'lunas') ev.push({ id: 'b' + b.id, date: b.dueDate, title: `Bayar: ${b.title}`, sub: `Sisa ${rp(Math.max(0, (b.actualAmount || b.estimatedAmount) - b.paidAmount))}`, kind: 'tagihan' }) })
   data.savingsPlans.forEach(s => { if (s.deadline) ev.push({ id: 's' + s.id, date: s.deadline, title: `Deadline: ${s.title}`, sub: s.targetAmount ? `Terkumpul ${rp(planSaldo(s, data.savingsTransactions))} / ${rp(s.targetAmount)}` : undefined, kind: 'tabungan', done: s.isCompleted || (s.targetAmount > 0 && planSaldo(s, data.savingsTransactions) >= s.targetAmount) }) })
   const mkt = data.market, gh = posisi(data.goldTx, mkt.goldPerGram).qty, uh = posisi(data.usdTx, mkt.usdRate).qty
   if (mkt.goldTarget && mkt.goldDeadline) ev.push({ id: 'tg', date: mkt.goldDeadline, title: `Target emas ${gram(mkt.goldTarget)}`, sub: `Terkumpul ${gram(gh)}`, kind: 'tabungan', done: gh >= mkt.goldTarget })

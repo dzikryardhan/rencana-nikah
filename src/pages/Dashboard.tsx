@@ -17,8 +17,6 @@ export default function Dashboard() {
   const totalSaldo = data.savingsPlans.reduce((a, x) => a + planSaldo(x, data.savingsTransactions), 0)
   const emasV = posisi(data.goldTx, data.market.goldPerGram), usdV = posisi(data.usdTx, data.market.usdRate)
   const uangV = data.wallets.reduce((a, w) => a + saldoDompet(w, data.moneyTx), 0)
-  const est = data.budgetItems.reduce((a, x) => a + x.estimatedAmount, 0), paid = data.budgetItems.reduce((a, x) => a + x.paidAmount, 0)
-  const act = data.budgetItems.reduce((a, x) => a + (x.actualAmount || x.estimatedAmount), 0)
   const prepDone = data.prepTasks.filter(t => t.status === 'selesai').length
   const sesReady = data.seserahanItems.filter(s => s.status === 'siap_bawa').length
   const l = data.premaritalLessons, l1 = l.filter(x => x.checkedByPartner1).length, l2 = l.filter(x => x.checkedByPartner2).length
@@ -69,10 +67,9 @@ export default function Dashboard() {
       </div>
 
       {/* KPI */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
         <Kpi to="/tabungan" icon={<HandCoins size={18} />} label="Tabungan" value={rpShort(totalSaldo + emasV.nilai + usdV.nilai)} sub={`${data.savingsPlans.length} plan${emasV.qty ? ` • ${emasV.qty.toLocaleString('id-ID', { maximumFractionDigits: 2 })} gr emas` : ''}`} />
         <Kpi to="/keuangan" icon={<Wallet size={18} />} label="Uang Dimiliki" value={rpShort(uangV)} sub="di luar tabungan" />
-        <Kpi to="/anggaran" icon={<Wallet size={18} />} label="Anggaran" value={rpShort(paid)} sub={`dibayar • sisa ${rpShort(Math.max(0, act - paid))}`} bar={pct(paid, act)} tone="rose" />
         <Kpi to="/persiapan" icon={<ListChecks size={18} />} label="Persiapan" value={`${prepDone}/${data.prepTasks.length}`} sub="tugas selesai" bar={pct(prepDone, data.prepTasks.length)} />
         <Kpi to="/seserahan" icon={<Gift size={18} />} label="Seserahan" value={`${sesReady}/${data.seserahanItems.length}`} sub="item siap bawa" bar={pct(sesReady, data.seserahanItems.length)} tone="rose" />
         <Kpi to="/pra-nikah" icon={<BookHeart size={18} />} label="Ilmu Pra-Nikah" value={`${l1} • ${l2}`} sub={`dari ${l.length} materi (♂ • ♀)`} bar={pct(l1 + l2, l.length * 2)} tone="gold" />
