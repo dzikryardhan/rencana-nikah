@@ -17,11 +17,11 @@ import Dokumen from './pages/Dokumen'
 import Keuangan from './pages/Keuangan'
 
 const NAV = [
-  { to: '/dashboard', l: 'Beranda', i: Home, c: Dashboard }, { to: '/timeline', l: 'Timeline', i: CalendarRange, c: Timeline }, { to: '/persiapan', l: 'Tugas', i: ListChecks, c: Persiapan },
-  { to: '/tabungan', l: 'Tabungan', i: HandCoins, c: Tabungan }, { to: '/rencana', l: 'Plan Pribadi', i: Target, c: RencanaPribadi }, { to: '/keuangan', l: 'Keuangan', i: Banknote, c: Keuangan }, { to: '/vendor', l: 'Vendor', i: Handshake, c: VendorPage },
+  { to: '/dashboard', l: 'Beranda', i: Home, c: Dashboard }, { to: '/timeline', l: 'Timeline', i: CalendarRange, c: Timeline }, { to: '/keuangan', l: 'Keuangan', i: Banknote, c: Keuangan },
+  { to: '/tabungan', l: 'Tabungan', i: HandCoins, c: Tabungan }, { to: '/rencana', l: 'Plan Pribadi', i: Target, c: RencanaPribadi }, { to: '/persiapan', l: 'Tugas', i: ListChecks, c: Persiapan }, { to: '/vendor', l: 'Vendor', i: Handshake, c: VendorPage },
   { to: '/seserahan', l: 'Seserahan', i: Gift, c: Seserahan }, { to: '/dokumen', l: 'Dokumen', i: FileText, c: Dokumen }, { to: '/pra-nikah', l: 'Pra-Nikah', i: BookHeart, c: PraNikah }, { to: '/pengaturan', l: 'Pengaturan', i: Settings, c: Pengaturan },
 ]
-const BOTTOM = ['/dashboard', '/timeline', '/persiapan', '/tabungan']
+const BOTTOM = ['/dashboard', '/keuangan', '/timeline', '/tabungan']
 const path = () => '/' + (location.hash.replace(/^#\/?/, '').split('?')[0] || 'dashboard')
 function Shell() {
   const [p, setP] = useState(path); const [menu, setMenu] = useState(false)

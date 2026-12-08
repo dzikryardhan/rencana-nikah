@@ -11,7 +11,8 @@ export interface Vendor { id: string; name: string; category: string; contactNam
 export interface DocItem { id: string; title: string; docType: 'kwitansi' | 'kontrak' | 'invoice' | 'transfer' | 'lainnya'; linkType: 'vendor' | 'seserahan' | 'umum'; linkId?: string; amount: number; date: string; fileId?: string; url?: string; notes?: string; createdAt: string }
 export interface Market { goldPerGram: number; goldUpdatedAt?: string; usdRate: number; usdUpdatedAt?: string; goldTarget?: number; goldDeadline?: string; usdTarget?: number; usdDeadline?: string }
 export interface AssetTx { id: string; date: string; type: 'beli' | 'jual'; qty: number; price: number; place?: string; notes?: string; createdAt: string }
-export interface Wallet { id: string; name: string; kind: 'tunai' | 'bank' | 'ewallet' | 'lainnya'; openingBalance: number; notes?: string; createdAt: string }
+export type Owner = 'p1' | 'p2' | 'bersama'
+export interface Wallet { id: string; owner?: Owner; name: string; kind: 'tunai' | 'bank' | 'ewallet' | 'lainnya'; openingBalance: number; notes?: string; createdAt: string }
 export interface MoneyTx { id: string; walletId: string; type: 'masuk' | 'keluar'; amount: number; date: string; category: string; description?: string; createdAt: string }
 export interface PersonalPlan { id: string; owner: 'p1' | 'p2'; title: string; notes?: string; deadline?: string; steps: { id: string; text: string; done: boolean; deadline?: string }[]; links: { id: string; title: string; url: string }[]; createdAt: string }
 export interface AppDataState { version: number; profile: AppProfile; savingsPlans: SavingsPlan[]; savingsTransactions: SavingsTransaction[]; budgetItems: BudgetItem[]; seserahanItems: SeserahanItem[]; prepTasks: PrepTask[]; premaritalLessons: PremaritalLesson[]; vendors: Vendor[]; documents: DocItem[]; market: Market; goldTx: AssetTx[]; usdTx: AssetTx[]; wallets: Wallet[]; moneyTx: MoneyTx[]; personalPlans: PersonalPlan[] }

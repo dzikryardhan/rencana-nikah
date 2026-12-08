@@ -7,10 +7,43 @@ const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { sta
 const sha = async (s: string) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))
 async function pinOk(given: string, real: string) { const a = await sha(given), b = await sha(real); return (crypto.subtle as any).timingSafeEqual(a, b) }
 
+const b64u = (b: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+const EC = { name: 'ECDSA', namedCurve: 'P-256' }
+
+// Kunci VAPID dibuat sekali lalu disimpan di D1, jadi tidak perlu secret tambahan.
+async function vapid(env: Env): Promise<{ pub: string; jwk: any }> {
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS push_key (id INTEGER PRIMARY KEY CHECK (id = 1), pub TEXT NOT NULL, jwk TEXT NOT NULL)').run()
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS push_subs (endpoint TEXT PRIMARY KEY)').run()
+  const read = () => env.DB.prepare('SELECT pub, jwk FROM push_key WHERE id = 1').first()
+  let r = await read()
+  if (!r) {
+    const k = (await crypto.subtle.generateKey(EC, true, ['sign', 'verify'])) as CryptoKeyPair
+    await env.DB.prepare('INSERT OR IGNORE INTO push_key (id, pub, jwk) VALUES (1, ?, ?)').bind(b64u((await crypto.subtle.exportKey('raw', k.publicKey)) as ArrayBuffer), JSON.stringify(await crypto.subtle.exportKey('jwk', k.privateKey))).run()
+    r = await read()
+  }
+  return { pub: r.pub, jwk: JSON.parse(r.jwk) }
+}
+
+// Push tanpa isi (teks notifikasi ada di sw.js), jadi tidak perlu enkripsi payload.
+export async function kirimPengingat(env: Env) {
+  const { pub, jwk } = await vapid(env)
+  const key = await crypto.subtle.importKey('jwk', jwk, EC, false, ['sign'])
+  const enc = (o: unknown) => b64u(new TextEncoder().encode(JSON.stringify(o)))
+  const { results } = await env.DB.prepare('SELECT endpoint FROM push_subs').all()
+  await Promise.allSettled(results.map(async ({ endpoint }: { endpoint: string }) => {
+    const body = enc({ typ: 'JWT', alg: 'ES256' }) + '.' + enc({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: 'https://github.com/dzikryardhan/rencana-nikah' })
+    const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(body))
+    const res = await fetch(endpoint, { method: 'POST', headers: { authorization: `vapid t=${body}.${b64u(sig)}, k=${pub}`, ttl: '10800', urgency: 'high' } })
+    if (res.status === 404 || res.status === 410) await env.DB.prepare('DELETE FROM push_subs WHERE endpoint = ?').bind(endpoint).run()
+    else if (!res.ok) console.error('push gagal', res.status, new URL(endpoint).host)
+  }))
+}
+
 export default {
+  async scheduled(_e: unknown, env: Env) { await kirimPengingat(env) },
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url)
-    if (url.pathname !== '/api/state' && url.pathname !== '/api/file') return env.ASSETS.fetch(req)
+    if (!['/api/state', '/api/file', '/api/push'].includes(url.pathname)) return env.ASSETS.fetch(req)
     if (!env.APP_PIN) return json({ error: 'PIN belum diatur di server' }, 503)
     if (!(await pinOk(req.headers.get('x-pin') || '', env.APP_PIN))) return json({ error: 'PIN salah' }, 401)
     if (!ready) {
@@ -18,6 +51,16 @@ export default {
       await env.DB.prepare("INSERT OR IGNORE INTO state (id, rev, data) VALUES (1, 0, '{}')").run()
       await env.DB.prepare('CREATE TABLE IF NOT EXISTS files (id TEXT PRIMARY KEY, data TEXT NOT NULL)').run()
       ready = true
+    }
+    if (url.pathname === '/api/push') {
+      const { pub } = await vapid(env)
+      if (req.method === 'GET') return json({ key: pub })
+      const b: any = await req.json().catch(() => null)
+      const ep = b?.endpoint
+      if (typeof ep !== 'string' || !ep.startsWith('https://') || ep.length > 1000) return json({ error: 'Endpoint tidak valid' }, 400)
+      if (req.method === 'POST') { await env.DB.prepare('INSERT OR IGNORE INTO push_subs (endpoint) VALUES (?)').bind(ep).run(); return json({ ok: true }) }
+      if (req.method === 'DELETE') { await env.DB.prepare('DELETE FROM push_subs WHERE endpoint = ?').bind(ep).run(); return json({ ok: true }) }
+      return json({ error: 'Metode tidak didukung' }, 405)
     }
     if (url.pathname === '/api/file') {
       const id = url.searchParams.get('id') || ''

@@ -12,3 +12,7 @@ run_worker_first = ["/api/*"]
 binding = "DB"
 database_name = "rencana-nikah"
 database_id = "5d467999-6b6d-4ba4-9c55-3414715ee86f"
+
+# 13:00 UTC = 20:00 WIB: pengingat rekap keuangan
+[triggers]
+crons = ["0 13 * * *"]

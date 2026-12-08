@@ -1,27 +1,25 @@
 import { useState } from 'react'
-import { Heart, CalendarHeart, HandCoins, Wallet, ListChecks, Gift, BookHeart, Plus, Camera, Pencil, Sparkles } from 'lucide-react'
+import { Heart, CalendarHeart, HandCoins, Wallet, Gift, BookHeart, Plus, Camera, Pencil } from 'lucide-react'
 import { useApp } from '../store'
 import { APP_NAME } from '../brand'
 import { hitungCountdown, tgl, rp, rpShort, pct, planSaldo, katInfo, cx, posisi } from '../lib'
-import { saldoDompet } from './Keuangan'
+import { saldoDompet, pemilik, namaPemilik, OWNERS } from './Keuangan'
 import { Progress, Ring, DeadlineBadge } from '../ui'
 import { ProfileModal, SetorModal, PlanModal } from './modals'
 
 const nav = (h: string) => { location.hash = h.slice(1) }
 
 export default function Dashboard() {
-  const { data, upsert } = useApp()
+  const { data } = useApp()
   const { profile: p } = data
   const [modal, setModal] = useState<'profil' | 'setor' | 'plan' | null>(null)
   const hn = hitungCountdown(p.weddingDate), hl = hitungCountdown(p.engagementDate)
   const totalSaldo = data.savingsPlans.reduce((a, x) => a + planSaldo(x, data.savingsTransactions), 0)
   const emasV = posisi(data.goldTx, data.market.goldPerGram), usdV = posisi(data.usdTx, data.market.usdRate)
   const uangV = data.wallets.reduce((a, w) => a + saldoDompet(w, data.moneyTx), 0)
-  const prepDone = data.prepTasks.filter(t => t.status === 'selesai').length
   const sesReady = data.seserahanItems.filter(s => s.status === 'siap_bawa').length
   const l = data.premaritalLessons, l1 = l.filter(x => x.checkedByPartner1).length, l2 = l.filter(x => x.checkedByPartner2).length
   const near = [...data.savingsPlans].filter(x => !x.isCompleted && x.deadline && planSaldo(x, data.savingsTransactions) < (x.targetAmount || Infinity)).sort((a, b) => a.deadline.localeCompare(b.deadline)).slice(0, 4)
-  const tasks = data.prepTasks.filter(t => t.status !== 'selesai').sort((a, b) => (a.dueDate || '9').localeCompare(b.dueDate || '9')).slice(0, 5)
   const initials = [p.partner1Name, p.partner2Name].map(n => n.trim()[0] || '?').join(' & ')
   const phaseLbl = hn === null ? null : hn > 0 ? 'Menuju Hari Pernikahan' : hn === 0 ? 'Hari Pernikahan Tiba!' : 'Hari Menikah'
 
@@ -67,10 +65,9 @@ export default function Dashboard() {
       </div>
 
       {/* KPI */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
-        <Kpi to="/tabungan" icon={<HandCoins size={18} />} label="Tabungan" value={rpShort(totalSaldo + emasV.nilai + usdV.nilai)} sub={`${data.savingsPlans.length} plan${emasV.qty ? ` • ${emasV.qty.toLocaleString('id-ID', { maximumFractionDigits: 2 })} gr emas` : ''}`} />
+      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
         <Kpi to="/keuangan" icon={<Wallet size={18} />} label="Uang Dimiliki" value={rpShort(uangV)} sub="di luar tabungan" />
-        <Kpi to="/persiapan" icon={<ListChecks size={18} />} label="Persiapan" value={`${prepDone}/${data.prepTasks.length}`} sub="tugas selesai" bar={pct(prepDone, data.prepTasks.length)} />
+        <Kpi to="/tabungan" icon={<HandCoins size={18} />} label="Tabungan" value={rpShort(totalSaldo + emasV.nilai + usdV.nilai)} sub={`${data.savingsPlans.length} plan${emasV.qty ? ` • ${emasV.qty.toLocaleString('id-ID', { maximumFractionDigits: 2 })} gr emas` : ''}`} />
         <Kpi to="/seserahan" icon={<Gift size={18} />} label="Seserahan" value={`${sesReady}/${data.seserahanItems.length}`} sub="item siap bawa" bar={pct(sesReady, data.seserahanItems.length)} tone="rose" />
         <Kpi to="/pra-nikah" icon={<BookHeart size={18} />} label="Ilmu Pra-Nikah" value={`${l1} • ${l2}`} sub={`dari ${l.length} materi (♂ • ♀)`} bar={pct(l1 + l2, l.length * 2)} tone="gold" />
       </div>
@@ -84,9 +81,12 @@ export default function Dashboard() {
           </div>
         </section>
         <section className="card">
-          <div className="flex items-center justify-between mb-3"><h2 className="h-display text-xl">✅ Tugas Terdekat</h2><button className="text-xs font-semibold text-sage-700" onClick={() => nav('/persiapan')}>Lihat semua</button></div>
-          <div className="space-y-1.5">{tasks.length === 0 && <p className="text-sm text-ink/50 inline-flex items-center gap-1"><Sparkles size={14} /> Semua tugas selesai!</p>}
-            {tasks.map(t => <label key={t.id} className="flex items-center gap-3 rounded-2xl px-2 py-2 hover:bg-black/[.03] cursor-pointer"><input type="checkbox" className="h-5 w-5 accent-sage-600" onChange={() => upsert('prepTasks', { id: t.id, status: 'selesai' })} /><span className="text-sm flex-1">{t.title}</span><span className="badge bg-sage-50 text-sage-700">{t.category}</span></label>)}
+          <div className="flex items-center justify-between mb-3"><h2 className="h-display text-xl">💳 Keuangan</h2><button className="text-xs font-semibold text-sage-700" onClick={() => nav('/keuangan')}>Catat / lihat semua</button></div>
+          <div className="space-y-3">{data.wallets.length === 0 && <p className="text-sm text-ink/50">Belum ada rekening. Tambahkan di menu Keuangan.</p>}
+            {OWNERS.map(o => { const ws = data.wallets.filter(w => pemilik(w) === o); return ws.length > 0 && <div key={o}>
+              <div className="flex justify-between text-sm font-bold"><span>{namaPemilik(o, p)}</span><span className="num">{rp(ws.reduce((a, w) => a + saldoDompet(w, data.moneyTx), 0))}</span></div>
+              {ws.map(w => <div key={w.id} className="flex justify-between text-xs text-ink/60 py-0.5"><span>{w.name}</span><span className="num">{rp(saldoDompet(w, data.moneyTx))}</span></div>)}
+            </div> })}
           </div>
         </section>
       </div>
