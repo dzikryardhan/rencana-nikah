@@ -3,7 +3,7 @@ import { Home, HandCoins, Wallet, Gift, ListChecks, BookHeart, Settings, Calenda
 import { Provider, useApp } from './store'
 import { cx, hitungCountdown } from './lib'
 import { APP_NAME, APP_TAGLINE } from './brand'
-import Logo from './Logo'
+import Logo, { LogoFull, Wordmark } from './Logo'
 import Dashboard from './pages/Dashboard'
 import RencanaPribadi from './pages/RencanaPribadi'
 import Tabungan from './pages/Tabungan'
@@ -32,12 +32,12 @@ function Shell() {
   return (
     <div className="min-h-screen lg:flex">
       <aside className="hidden lg:flex w-64 shrink-0 flex-col gap-1 p-5 sticky top-0 h-screen overflow-y-auto">
-        <div className="flex items-center gap-2.5 px-2 pb-5"><Logo size={42} className="drop-shadow-md" /><div><div className="h-display text-xl leading-none">Our<span className="text-rose-500">Future</span></div><div className="text-[10px] text-ink/50 mt-1 leading-tight">{APP_TAGLINE}</div></div></div>
+        <div className="px-1 pb-5"><LogoFull className="w-full rounded-2xl shadow-soft" /><div className="text-[10px] text-ink/50 mt-2 leading-tight text-center">{APP_TAGLINE}</div></div>
         {NAV.map(n => <a key={n.to} href={'#' + n.to.slice(1)} className={cx('flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold transition', cur.to === n.to ? 'bg-ink text-white shadow-soft' : 'text-ink/65 hover:bg-white')}><n.i size={18} />{n.l}</a>)}
         {hn !== null && hn > 0 && <div className="mt-auto rounded-3xl bg-gradient-to-br from-rose-500 to-gold-400 p-4 text-white"><div className="text-[11px] uppercase tracking-widest opacity-80">Hari-H</div><div className="h-display text-4xl num">H-{hn}</div></div>}
       </aside>
       <div className="flex-1 min-w-0">
-        <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-cream/85 backdrop-blur border-b border-black/5"><div className="flex items-center gap-2"><Logo size={32} /><span className="h-display text-lg">Our<span className="text-rose-500">Future</span></span></div>{hn !== null && hn > 0 && <span className="badge bg-rose-100 text-rose-700 num">H-{hn}</span>}</header>
+        <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-cream/85 backdrop-blur border-b border-black/5"><div className="flex items-center gap-2"><Logo size={32} /><Wordmark className="text-lg" /></div>{hn !== null && hn > 0 && <span className="badge bg-rose-100 text-rose-700 num">H-{hn}</span>}</header>
         <main className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-5 pb-28 lg:pb-10"><Page key={cur.to} /></main>
       </div>
       {menu && <div className="lg:hidden fixed inset-0 z-40 bg-ink/30 backdrop-blur-sm" onClick={() => setMenu(false)}><div className="absolute bottom-20 inset-x-3 bg-cream rounded-3xl shadow-2xl p-3 grid grid-cols-3 gap-2" onClick={e => e.stopPropagation()}>{NAV.filter(n => !BOTTOM.includes(n.to)).map(n => <a key={n.to} href={'#' + n.to.slice(1)} className={cx('flex flex-col items-center gap-1 rounded-2xl py-3 text-xs font-semibold', cur.to === n.to ? 'bg-ink text-white' : 'bg-white text-ink/70')}><n.i size={20} />{n.l}</a>)}</div></div>}
