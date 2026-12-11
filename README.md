@@ -1,4 +1,4 @@
-# OurFuture — Building Our Future Together
+# OurFuture — Wedding Journey Planner | Helping Couples Grow!
 
 React + TypeScript + Vite + Tailwind. Data tersimpan di browser (localStorage), backup/restore via JSON di menu Pengaturan.
 

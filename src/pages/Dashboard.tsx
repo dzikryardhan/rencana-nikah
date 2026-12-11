@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Heart, CalendarHeart, HandCoins, Wallet, Gift, BookHeart, Plus, Camera, Pencil } from 'lucide-react'
 import { useApp } from '../store'
-import { APP_NAME } from '../brand'
+import { APP_NAME, APP_TAGLINE } from '../brand'
 import { hitungCountdown, tgl, rp, rpShort, pct, planSaldo, katInfo, cx, posisi } from '../lib'
 import { saldoDompet, pemilik, namaPemilik, OWNERS } from './Keuangan'
 import { Progress, Ring, DeadlineBadge } from '../ui'
@@ -36,7 +36,7 @@ export default function Dashboard() {
             <span className="absolute -bottom-1 -right-1 grid h-9 w-9 place-items-center rounded-full bg-white text-rose-600 shadow-lg"><Camera size={16} /></span>
           </button>
           <div className="text-center sm:text-left flex-1">
-            <p className="text-xs uppercase tracking-[.2em] font-semibold text-white/80 inline-flex items-center gap-1.5"><Heart size={13} fill="currentColor" /> {APP_NAME} • Building Our Future Together</p>
+            <p className="text-xs uppercase tracking-[.2em] font-semibold text-white/80 inline-flex items-center gap-1.5"><Heart size={13} fill="currentColor" /> {APP_NAME} • {APP_TAGLINE}</p>
             <h1 className="h-display text-3xl sm:text-4xl mt-1">{p.partner1Name} <span className="text-white/70">&</span> {p.partner2Name}</h1>
             {hn === null ? (
               <button onClick={() => setModal('profil')} className="mt-4 btn bg-white text-rose-600 hover:bg-white/90"><CalendarHeart size={16} /> Atur Tanggal Pernikahan</button>
