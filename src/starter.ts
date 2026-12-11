@@ -1,8 +1,9 @@
 import type { AppDataState } from './types'
 import { addDays, uid } from './lib'
+import { defaultTopics } from './deeptalk'
 export const VERSION = 1
 const now = () => new Date().toISOString()
-export const blank = (): AppDataState => ({ version: VERSION, profile: { partner1Name: 'Calon Suami', partner2Name: 'Calon Istri', engagementDate: '', weddingDate: '' }, savingsPlans: [], savingsTransactions: [], budgetItems: [], seserahanItems: [], prepTasks: [], premaritalLessons: [], vendors: [], documents: [], market: { goldPerGram: 0, usdRate: 0 }, goldTx: [], usdTx: [], wallets: [], moneyTx: [], personalPlans: [] })
+export const blank = (): AppDataState => ({ version: VERSION, profile: { partner1Name: 'Calon Suami', partner2Name: 'Calon Istri', engagementDate: '', weddingDate: '' }, savingsPlans: [], savingsTransactions: [], budgetItems: [], seserahanItems: [], prepTasks: [], premaritalLessons: [], vendors: [], documents: [], market: { goldPerGram: 0, usdRate: 0 }, goldTx: [], usdTx: [], wallets: [], moneyTx: [], personalPlans: [], deepTalk: defaultTopics(), decisions: [] })
 export const starter = (): AppDataState => {
   const mk = (title: string, category: string, target: number, cur: number, days: number, acc: string, pr: 'tinggi' | 'sedang' | 'rendah', ms: string[] = []) => ({ id: uid(), title, planType: 'finansial' as const, category, targetAmount: target, currentAmount: cur, deadline: addDays(days), accountName: acc, priority: pr, milestones: ms.map((m, i) => ({ id: uid(), title: m, done: i < 1 })), createdAt: now() })
   const plans = [
@@ -58,7 +59,7 @@ export const starter = (): AppDataState => {
     ],
     documents: [],
     market: { goldPerGram: 0, usdRate: 0 }, goldTx: [], usdTx: [],
-    personalPlans: [],
+    personalPlans: [], deepTalk: defaultTopics(), decisions: [],
     wallets: [{ id: uid(), name: 'Dompet Tunai', kind: 'tunai' as const, openingBalance: 0, notes: 'Ubah saldo awal sesuai uang Anda', createdAt: now() }, { id: uid(), name: 'Rekening Utama', kind: 'bank' as const, openingBalance: 0, notes: '', createdAt: now() }],
     moneyTx: [],
     premaritalLessons: [
